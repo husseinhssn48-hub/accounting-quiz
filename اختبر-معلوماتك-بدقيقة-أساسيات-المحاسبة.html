@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>اختبر معلوماتك بدقيقة! - أساسيات المحاسبة</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-light: #eff6ff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --correct-bg: #dcfce7;
+      --correct-border: #16a34a;
+      --correct-text: #14532d;
+      --wrong-bg: #fee2e2;
+      --wrong-border: #dc2626;
+      --wrong-text: #7f1d1d;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 50px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 24px 20px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.18);
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+    }
+
+    .header .subtitle {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      font-weight: 600;
+      opacity: 0.98;
+    }
+
+    .header .author {
+      margin: 0;
+      font-size: 0.9rem;
+      opacity: 0.9;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding-top: 10px;
+    }
+
+    .score-bar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      background: var(--card);
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+      font-weight: bold;
+    }
+
+    .question-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+      border: 1px solid #e5e7eb;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+      margin-bottom: 14px;
+      line-height: 1.6;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #d1d5db;
+      background: #fff;
+      color: var(--text);
+      font-size: 0.96rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 700;
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      font-weight: 700;
+    }
+
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: var(--correct-bg);
+      color: var(--correct-text);
+      border-right: 4px solid var(--correct-border);
+    }
+
+    .feedback.wrong {
+      background: var(--wrong-bg);
+      color: var(--wrong-text);
+      border-right: 4px solid var(--wrong-border);
+    }
+
+    .reset-btn {
+      display: block;
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #fff;
+      background: var(--primary);
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #172554;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>اختبر معلوماتك بدقيقة!</h1>
+      <p class="subtitle">17 سؤال من أساسيات المحاسبة</p>
+      <p class="author">إعداد الطالب: حسين كريم محمد - المرحلة الثالثة</p>
+    </div>
+
+    <div class="score-bar">
+      <span id="scoreText">النتيجة: 0 / 17</span>
+      <span id="answeredText" style="color: var(--muted); font-size: 0.9rem;">تمت الإجابة: 0 من 17</span>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <button class="reset-btn" onclick="renderQuiz()">إعادة بدء الاختبار</button>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        q: "1. ما هي المعادلة المحاسبية الأساسية؟",
+        options: ["الأصول = الخصوم + حقوق الملكية", "الأصول + الخصوم = حقوق الملكية", "الإيرادات - المصروفات = الأصول"],
+        correct: 0
+      },
+      {
+        q: "2. ما هي الطبيعة المحاسبية لحساب 'المشتريات' وحساب 'المبيعات' على التوالي؟",
+        options: ["دائن / مدين", "مدين / دائن", "كلاهما مدين"],
+        correct: 1
+      },
+      {
+        q: "3. أي من الحسابات التالية يُعد من الأصول المتداولة؟",
+        options: ["المباني والأراضي", "رأس المال", "المدينون (العملاء)"],
+        correct: 2
+      },
+      {
+        q: "4. عند شراء بضاعة نقداً، فإن الطرف الدائن في القيد المحاسبي هو:",
+        options: ["حساب المشتريات", "حساب الصندوق", "حساب المبيعات"],
+        correct: 1
+      },
+      {
+        q: "5. أي قائمة مالية تُظهر المركز المالي للمنشأة في لحظة زمنية محددة؟",
+        options: ["الميزانية العمومية", "قائمة الدخل", "قائمة التدفقات النقدية"],
+        correct: 0
+      },
+      {
+        q: "6. المبدأ المحاسبي الذي يفترض أن المنشأة مستمرة في نشاطها إلى أجل غير مسمى هو:",
+        options: ["مبدأ الحيطة والحذر", "مبدأ الاستمرارية", "مبدأ التكلفة التاريخية"],
+        correct: 1
+      },
+      {
+        q: "7. رصيد حساب 'مخصص الديون المشكوك في تحصيلها' ذو طبيعة:",
+        options: ["مدينة", "دائنة", "صفرية دائماً"],
+        correct: 1
+      },
+      {
+        q: "8. يُقفل حساب 'المسحوبات الشخصية' في نهاية السنة المالية في حساب:",
+        options: ["الأرباح والخسائر", "المتاجرة", "رأس المال"],
+        correct: 2
+      },
+      {
+        q: "9. الفرق بين صافي المبيعات وتكلفة البضاعة المباعة يمثل:",
+        options: ["مجمل الربح", "صافي الربح", "رأس المال العامل"],
+        correct: 0
+      },
+      {
+        q: "10. أي من الأصول التالية لا يُحسب له اندثار (إهلاك)؟",
+        options: ["السيارات", "الأراضي", "الآلات والمعدات"],
+        correct: 1
+      },
+      {
+        q: "11. الزيادة في حساب 'الدائنون (الموردون)' تُسجل في الجانب:",
+        options: ["المدين", "الدائن", "لا تؤثر على القيد"],
+        correct: 1
+      },
+      {
+        q: "12. قائمة الدخل تقيس نتيجة أعمال المنشأة من ربح أو خسارة خلال:",
+        options: ["فترة زمنية محددة (مثل سنة)", "يوم واحد فقط", "عمر المشروع بالكامل"],
+        correct: 0
+      },
+      {
+        q: "13. إذا كان إجمالي الأصول 100,000 وإجمالي الخصوم 40,000، فإن حقوق الملكية تساوي:",
+        options: ["140,000", "40,000", "60,000"],
+        correct: 2
+      },
+      {
+        q: "14. الأساس المحاسبي الذي يعترف بالإيرادات والمصروفات عند حدوثها بغض النظر عن القبض أو الدفع النقدي هو:",
+        options: ["الأساس النقدي", "أساس الاستحقاق", "الأساس المختلط"],
+        correct: 1
+      },
+      {
+        q: "15. الهدف الأساسي من إعداد 'ميزان المراجعة' هو:",
+        options: ["التأكد من التوازن الحسابي للأرصدة المدينة والدائنة", "تحديد صافي الربح بدقة", "حساب الضريبة المستحقة"],
+        correct: 0
+      },
+      {
+        q: "16. أي من الأنشطة التالية تُصنّف ضمن الأنشطة التمويلية في قائمة التدفقات النقدية؟",
+        options: ["تحصيل نقدي من العملاء", "إصدار أسهم أو الحصول على قرض طويل الأجل", "شراء أثاث للمكتب نقداً"],
+        correct: 1
+      },
+      {
+        q: "17. الحسابات الاسمية (المؤقتة) مثل الإيرادات والمصروفات:",
+        options: ["تُرحّل أرصدتها إلى السنة التالية كما هي", "تُقفل في نهاية الفترة المحاسبية ليصبح رصيدها صفراً في الفترة الجديدة", "تظهر في الميزانية العمومية فقط"],
+        correct: 1
+      }
+    ];
+
+    let score = 0;
+    let answeredCount = 0;
+
+    function updateStats() {
+      document.getElementById("scoreText").textContent = `النتيجة: ${score} / ${questions.length}`;
+      document.getElementById("answeredText").textContent = `تمت الإجابة: ${answeredCount} من ${questions.length}`;
+    }
+
+    function renderQuiz() {
+      score = 0;
+      answeredCount = 0;
+      updateStats();
+
+      const container = document.getElementById("quizContainer");
+      container.innerHTML = "";
+
+      questions.forEach((item, qIndex) => {
+        const card = document.createElement("div");
+        card.className = "question-card";
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement("div");
+        optionsDiv.className = "options";
+
+        const feedback = document.createElement("div");
+        feedback.className = "feedback";
+
+        const buttons = [];
+
+        item.options.forEach((optText, optIndex) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "option-btn";
+          btn.textContent = optText;
+
+          btn.addEventListener("click", () => {
+            buttons.forEach(b => (b.disabled = true));
+            answeredCount++;
+
+            if (optIndex === item.correct) {
+              btn.classList.add("correct");
+              score++;
+              feedback.className = "feedback show correct";
+              feedback.textContent = "إجابة صحيحة! أحسنت.";
+            } else {
+              btn.classList.add("wrong");
+              buttons[item.correct].classList.add("correct");
+              feedback.className = "feedback show wrong";
+              feedback.textContent = `إجابة خاطئة. الجواب الصحيح هو: ${item.options[item.correct]}`;
+            }
+
+            updateStats();
+          });
+
+          buttons.push(btn);
+          optionsDiv.appendChild(btn);
+        });
+
+        card.appendChild(optionsDiv);
+        card.appendChild(feedback);
+        container.appendChild(card);
+      });
+    }
+
+    renderQuiz();
+  </script>
+</body>
+</html>
